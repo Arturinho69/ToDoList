@@ -4,3 +4,10 @@ local.properties
 build/
 app/build/
 *.iml
+.kotlin/
+.gradle/
+.idea/
+build/
+app/build/
+local.properties
+*.log
