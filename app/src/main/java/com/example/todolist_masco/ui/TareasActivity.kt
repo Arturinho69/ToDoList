@@ -1,14 +1,17 @@
 package com.example.todolist_masco.ui
 
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Paint
+import android.hardware.*
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -17,19 +20,28 @@ import com.example.todolist_masco.core.SessionManager
 import com.example.todolist_masco.data.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.sqrt
 
-class TareasActivity : AppCompatActivity() {
+class TareasActivity : AppCompatActivity(), SensorEventListener {
 
     private val dao by lazy { AppDatabase.getInstance(this).todoDao() }
     private var usuarioId = 0L
-
     private var filtro = "Todas"
     private var pendientes = false
     private var busqueda = ""
     private var orden = "Más recientes"
 
+    private lateinit var sensorManager: SensorManager
+    private var acelerometro: Sensor? = null
+    private var tareaSeleccionada = 0L
+    private var ultimoMovimiento = 0L
+    private var dialogoAbierto = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        acelerometro = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
         filtro = intent.getStringExtra("filtro") ?: "Todas"
         pendientes = intent.getBooleanExtra("pendientes", false)
@@ -43,12 +55,65 @@ class TareasActivity : AppCompatActivity() {
             }
 
             mostrarTareas()
+            if (acelerometro == null) aviso("Este dispositivo no tiene acelerómetro")
         }
     }
 
     override fun onResume() {
         super.onResume()
+        acelerometro?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        }
         if (usuarioId != 0L) actualizarLista()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        sensorManager.unregisterListener(this)
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (event?.sensor?.type != Sensor.TYPE_ACCELEROMETER) return
+        if (usuarioId == 0L || tareaSeleccionada == 0L || dialogoAbierto) return
+
+        val x = event.values[0]
+        val y = event.values[1]
+        val z = event.values[2]
+        val aceleracion = sqrt(x * x + y * y + z * z)
+        val tiempo = System.currentTimeMillis()
+
+        if (aceleracion > 25f && tiempo - ultimoMovimiento > 1500) {
+            ultimoMovimiento = tiempo
+            confirmarMovimiento()
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    private fun confirmarMovimiento() {
+        val tarea = dao.tareas(usuarioId).find { it.id == tareaSeleccionada } ?: return
+
+        if (tarea.completada) {
+            aviso("Esta tarea ya está completada")
+            return
+        }
+
+        dialogoAbierto = true
+
+        AlertDialog.Builder(this)
+            .setTitle("Movimiento detectado")
+            .setMessage("¿Deseas completar la tarea '${tarea.nombre}'?")
+            .setPositiveButton("Completar") { _, _ ->
+                dao.actualizarTarea(tarea.copy(completada = true, estado = "Completada"))
+                tareaSeleccionada = 0L
+                actualizarLista()
+                aviso("Tarea completada")
+            }
+            .setNegativeButton("Cancelar", null)
+            .create().apply {
+                setOnDismissListener { dialogoAbierto = false }
+                show()
+            }
     }
 
     private fun mostrarTareas() {
@@ -78,10 +143,8 @@ class TareasActivity : AppCompatActivity() {
             }
         })
 
-        val ordenes = listOf(
-            "Más recientes", "Nombre A-Z", "Nombre Z-A",
-            "Prioritarias", "Pendientes", "Completadas"
-        )
+        val ordenes = listOf("Más recientes", "Nombre A-Z", "Nombre Z-A",
+            "Prioritarias", "Pendientes", "Completadas")
 
         ponerOpciones(findViewById(R.id.spOrden), ordenes, orden) {
             orden = it
@@ -122,35 +185,34 @@ class TareasActivity : AppCompatActivity() {
             val vista = layoutInflater.inflate(R.layout.item_tarea, lista, false)
             val nombre = vista.findViewById<TextView>(R.id.lblNombre)
             val check = vista.findViewById<CheckBox>(R.id.chkHecha)
-
-            nombre.text = tarea.nombre
-
             val lblCategoria = vista.findViewById<TextView>(R.id.lblCategoria)
             val categoria = categorias.find { it.nombre == tarea.categoria }
 
-            lblCategoria.text = "●  ${tarea.categoria} · ${tarea.estado}"
-            lblCategoria.setTextColor(
-                Color.parseColor(categoria?.color ?: "#7048AB")
-            )
+            nombre.text = tarea.nombre
+            lblCategoria.text = "${if (tareaSeleccionada == tarea.id) "✓ " else "●  "}${tarea.categoria} · ${tarea.estado}"
+            lblCategoria.setTextColor(Color.parseColor(categoria?.color ?: "#7048AB"))
 
             if (tarea.estado == "Completada")
                 nombre.paintFlags = nombre.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 
             check.isChecked = tarea.estado == "Completada"
 
+            vista.setOnClickListener {
+                tareaSeleccionada = tarea.id
+                actualizarLista()
+                aviso("Seleccionada: ${tarea.nombre}")
+            }
+
             check.setOnCheckedChangeListener { _, marcado ->
-                dao.actualizarTarea(
-                    tarea.copy(
-                        completada = marcado,
-                        estado = if (marcado) "Completada" else "Pendiente"
-                    )
-                )
+                dao.actualizarTarea(tarea.copy(
+                    completada = marcado,
+                    estado = if (marcado) "Completada" else "Pendiente"
+                ))
                 actualizarLista()
             }
 
             vista.findViewById<TextView>(R.id.btnPrioridad).apply {
                 alpha = if (tarea.prioridad) 1f else 0.35f
-
                 setOnClickListener {
                     dao.actualizarTarea(tarea.copy(prioridad = !tarea.prioridad))
                     actualizarLista()
@@ -174,7 +236,6 @@ class TareasActivity : AppCompatActivity() {
         val spCategoria = vista.findViewById<Spinner>(R.id.spCategoria)
         val spEstado = vista.findViewById<Spinner>(R.id.spEstado)
         val eliminar = vista.findViewById<Button>(R.id.btnEliminar)
-
         val categorias = dao.categorias(usuarioId).map { it.nombre }
 
         if (categorias.isEmpty()) {
@@ -183,12 +244,8 @@ class TareasActivity : AppCompatActivity() {
         }
 
         ponerOpciones(spCategoria, categorias, tarea?.categoria)
-
-        ponerOpciones(
-            spEstado,
-            listOf("Pendiente", "En progreso", "Completada"),
-            tarea?.estado ?: "Pendiente"
-        )
+        ponerOpciones(spEstado, listOf("Pendiente", "En progreso", "Completada"),
+            tarea?.estado ?: "Pendiente")
 
         if (tarea != null) {
             vista.findViewById<TextView>(R.id.titulo).text = "Editar tarea"
@@ -231,6 +288,7 @@ class TareasActivity : AppCompatActivity() {
                     .setMessage("¿Eliminar esta tarea?")
                     .setPositiveButton("Eliminar") { _, _ ->
                         dao.eliminarTarea(tarea)
+                        if (tareaSeleccionada == tarea.id) tareaSeleccionada = 0L
                         dialogo.dismiss()
                         actualizarLista()
                     }
@@ -254,12 +312,12 @@ class TareasActivity : AppCompatActivity() {
         val adaptador = object : ArrayAdapter<String>(
             this, android.R.layout.simple_spinner_item, opciones
         ) {
-            override fun getView(pos: Int, vista: View?, padre: android.view.ViewGroup): View =
+            override fun getView(pos: Int, vista: View?, padre: ViewGroup): View =
                 super.getView(pos, vista, padre).apply {
                     (this as TextView).setTextColor(Color.parseColor("#382B46"))
                 }
 
-            override fun getDropDownView(pos: Int, vista: View?, padre: android.view.ViewGroup): View =
+            override fun getDropDownView(pos: Int, vista: View?, padre: ViewGroup): View =
                 super.getDropDownView(pos, vista, padre).apply {
                     (this as TextView).setTextColor(Color.parseColor("#382B46"))
                 }
@@ -273,14 +331,8 @@ class TareasActivity : AppCompatActivity() {
             spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
 
-                override fun onItemSelected(
-                    parent: AdapterView<*>?,
-                    view: View?,
-                    posicion: Int,
-                    id: Long
-                ) {
-                    if (opciones[posicion] != seleccionado)
-                        alCambiar(opciones[posicion])
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, posicion: Int, id: Long) {
+                    if (opciones[posicion] != seleccionado) alCambiar(opciones[posicion])
                 }
             }
         }
@@ -289,25 +341,18 @@ class TareasActivity : AppCompatActivity() {
     private fun configurarBarra() {
         val barra = findViewById<LinearLayout>(R.id.barraNavegacion)
         barra.removeAllViews()
-
         val opciones = listOf("Tareas", "Pendientes", "Categorías", "Perfil")
 
         for (i in opciones.indices) {
             val boton = TextView(this)
-
             boton.text = opciones[i]
             boton.textSize = 12f
             boton.gravity = Gravity.CENTER
             boton.setTextColor(Color.parseColor("#7048AB"))
 
-            barra.addView(
-                boton,
-                LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    1f
-                )
-            )
+            barra.addView(boton, LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.MATCH_PARENT, 1f
+            ))
 
             boton.setOnClickListener {
                 when (i) {
@@ -315,21 +360,20 @@ class TareasActivity : AppCompatActivity() {
                         pendientes = false
                         filtro = "Todas"
                         busqueda = ""
+                        tareaSeleccionada = 0L
                         mostrarTareas()
                     }
-
                     1 -> {
                         pendientes = true
                         filtro = "Todas"
                         busqueda = ""
+                        tareaSeleccionada = 0L
                         mostrarTareas()
                     }
-
                     2 -> {
                         startActivity(Intent(this, CategoriasActivity::class.java))
                         finish()
                     }
-
                     3 -> {
                         startActivity(Intent(this, PerfilActivity::class.java))
                         finish()
