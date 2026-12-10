@@ -22,14 +22,17 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 
+
 class TareasActivity : AppCompatActivity(), SensorEventListener {
 
     private val dao by lazy { AppDatabase.getInstance(this).todoDao() }
     private var usuarioId = 0L
 
     private lateinit var sensorManager: SensorManager
-    private var sensorLuz: Sensor? = null
-    private var avisoLuzMostrado = false
+private var sensorProximidad: Sensor? = null
+private var sensorLuz: Sensor? = null
+private var avisoLuzMostrado = falselse
+
 
     private var filtro = "Todas"
     private var pendientes = false
@@ -40,7 +43,9 @@ class TareasActivity : AppCompatActivity(), SensorEventListener {
         super.onCreate(savedInstanceState)
 
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
-        sensorLuz = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
+private var sensorProximidad: Sensor? = null
+private var sensorLuz: Sensor? = null
+private var avisoLuzMostrado = false
 
         filtro = intent.getStringExtra("filtro") ?: "Todas"
         pendientes = intent.getBooleanExtra("pendientes", false)
@@ -57,19 +62,51 @@ class TareasActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
 
-        sensorLuz?.let {
-            sensorManager.registerListener(
-                this,
-                it,
-                SensorManager.SENSOR_DELAY_NORMAL
-            )
+override fun onResume() {
+    super.onResume()
+
+    sensorProximidad?.let {
+        sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+    }
+
+    sensorLuz?.let {
+        sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+    }
+
+    if (usuarioId != 0L) actualizarLista()
+}
+
+override fun onPause() {
+    super.onPause()
+    sensorManager.unregisterListener(this)
+}
+
+override fun onSensorChanged(event: SensorEvent?) {
+    when (event?.sensor?.type) {
+        Sensor.TYPE_PROXIMITY -> {
+            val cabecera = findViewById<View>(R.id.cabecera)
+            cabecera?.visibility =
+                if (event.values[0] < (sensorProximidad?.maximumRange ?: 0f))
+                    View.INVISIBLE
+                else
+                    View.VISIBLE
         }
 
-        if (usuarioId != 0L) actualizarLista()
+        Sensor.TYPE_LIGHT -> {
+            val pocaLuz = event.values[0] < 20f
+
+            if (pocaLuz && !avisoLuzMostrado) {
+                aviso("Hay poca luz en el ambiente")
+                avisoLuzMostrado = true
+            } else if (!pocaLuz) {
+                avisoLuzMostrado = false
+            }
+        }
     }
+}
+
+override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     private fun mostrarTareas() {
         setContentView(R.layout.pantalla_tareas)
