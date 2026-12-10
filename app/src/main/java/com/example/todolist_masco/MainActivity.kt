@@ -13,9 +13,11 @@ import androidx.lifecycle.lifecycleScope
 import com.example.todolist_masco.core.SessionManager
 import com.example.todolist_masco.data.AppDatabase
 import com.example.todolist_masco.data.Preferencias
+import com.example.todolist_masco.network.RetrofitClient
 import com.example.todolist_masco.ui.RecuperarClaveActivity
 import com.example.todolist_masco.ui.RegistroActivity
 import com.example.todolist_masco.ui.TareasActivity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -24,6 +26,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        verificarServidor()
 
         val dao = AppDatabase.getInstance(this).todoDao()
         val sessionManager = SessionManager(this)
@@ -90,6 +94,27 @@ class MainActivity : AppCompatActivity() {
         // Recuperar contrasena
         findViewById<TextView>(R.id.btnRecuperar).setOnClickListener {
             startActivity(Intent(this, RecuperarClaveActivity::class.java))
+        }
+    }
+
+    // Verificar disponibilidad del servidor
+    private fun verificarServidor() {
+        lifecycleScope.launch {
+            try {
+                val respuesta = RetrofitClient.api.verificarServidor()
+
+                if (respuesta.isSuccessful) {
+                    aviso("Servidor disponible")
+                } else {
+                    aviso("Servidor no disponible. Puedes iniciar sesión localmente")
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                aviso("Sin conexión al servidor. Puedes iniciar sesión localmente")
+            }
         }
     }
 
