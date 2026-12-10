@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#FAF6F1">
+    android:background="@color/fondo">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,7 +20,7 @@
             android:text="Nueva categoría"
             android:textSize="23sp"
             android:textStyle="bold"
-            android:textColor="#7048AB"
+            android:textColor="@color/morado"
             android:layout_marginBottom="20dp"/>
 
         <TextView
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:text="Nombre de la categoría"
             android:textSize="14sp"
-            android:textColor="#382B46"
+            android:textColor="@color/texto"
             android:layout_marginBottom="8dp"/>
 
         <EditText
@@ -37,9 +37,9 @@
             android:layout_height="52dp"
             android:paddingStart="15dp"
             android:paddingEnd="15dp"
-            android:background="#FFFFFF"
-            android:textColor="#382B46"
-            android:textColorHint="#75677E"
+            android:background="@color/tarjeta"
+            android:textColor="@color/texto"
+            android:textColorHint="@color/texto_secundario"
             android:hint="Ej. Gimnasio"
             android:inputType="text"
             android:textSize="15sp"
@@ -51,7 +51,7 @@
             android:layout_height="wrap_content"
             android:text="Color de categoría"
             android:textSize="14sp"
-            android:textColor="#382B46"
+            android:textColor="@color/texto"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="8dp"/>
 
@@ -63,7 +63,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:spinnerMode="dropdown"
-            android:popupBackground="#FFFFFF"/>
+            android:popupBackground="@color/tarjeta"/>
 
         <Button
             android:id="@+id/btnGuardar"

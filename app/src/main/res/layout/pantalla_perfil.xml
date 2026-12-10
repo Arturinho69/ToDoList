@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF6F1">
+    android:background="@color/fondo">
 
     <ScrollView
         android:layout_width="0dp"
@@ -28,14 +28,14 @@
                 android:text="Mi perfil"
                 android:textSize="27sp"
                 android:textStyle="bold"
-                android:textColor="#7048AB"/>
+                android:textColor="@color/morado"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="25dp"
                 android:orientation="vertical"
-                android:background="#FFFFFF"
+                android:background="@color/tarjeta"
                 android:padding="18dp">
 
                 <TextView
@@ -44,7 +44,7 @@
                     android:layout_height="wrap_content"
                     android:textSize="20sp"
                     android:textStyle="bold"
-                    android:textColor="#382B46"/>
+                    android:textColor="@color/texto"/>
 
                 <TextView
                     android:id="@+id/lblCorreo"
@@ -52,7 +52,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:textSize="14sp"
-                    android:textColor="#75677E"/>
+                    android:textColor="@color/texto_secundario"/>
 
             </LinearLayout>
 
@@ -64,16 +64,16 @@
                 android:text="Mis estadísticas"
                 android:textSize="17sp"
                 android:textStyle="bold"
-                android:textColor="#382B46"/>
+                android:textColor="@color/texto"/>
 
             <TextView
                 android:id="@+id/lblEstadisticas"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="#FFFFFF"
+                android:background="@color/tarjeta"
                 android:padding="18dp"
                 android:textSize="15sp"
-                android:textColor="#382B46"/>
+                android:textColor="@color/texto"/>
 
             <TextView
                 android:layout_width="match_parent"
@@ -83,7 +83,7 @@
                 android:text="Configuración de cuenta"
                 android:textSize="17sp"
                 android:textStyle="bold"
-                android:textColor="#382B46"/>
+                android:textColor="@color/texto"/>
 
             <Button
                 android:id="@+id/btnEditar"
@@ -135,7 +135,7 @@
         android:layout_height="64dp"
         android:orientation="horizontal"
         android:gravity="center"
-        android:background="#FFFFFF"
+        android:background="@color/tarjeta"
         android:padding="5dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"

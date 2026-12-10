@@ -7,7 +7,7 @@
     android:layout_marginBottom="10dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:background="#FFFFFF"
+    android:background="@color/tarjeta"
     android:padding="12dp"
     android:minHeight="72dp">
 
@@ -15,7 +15,7 @@
         android:id="@+id/chkHecha"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:buttonTint="#7048AB"
+        android:buttonTint="@color/morado"
         android:contentDescription="Marcar tarea como completada"/>
 
     <LinearLayout
@@ -33,7 +33,7 @@
             android:text="Tarea"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="#382B46"
+            android:textColor="@color/texto"
             android:maxLines="2"
             android:ellipsize="end"/>
 
@@ -44,7 +44,7 @@
             android:layout_marginTop="5dp"
             android:text="Personal"
             android:textSize="13sp"
-            android:textColor="#75677E"/>
+            android:textColor="@color/texto_secundario"/>
 
     </LinearLayout>
 
@@ -55,7 +55,7 @@
         android:gravity="center"
         android:text="⚑"
         android:textSize="24sp"
-        android:textColor="#7048AB"
+        android:textColor="@color/morado"
         android:contentDescription="Cambiar prioridad"
         android:clickable="true"
         android:focusable="true"/>
@@ -67,7 +67,7 @@
         android:gravity="center"
         android:text="✎"
         android:textSize="23sp"
-        android:textColor="#7048AB"
+        android:textColor="@color/morado"
         android:contentDescription="Editar tarea"
         android:clickable="true"
         android:focusable="true"/>

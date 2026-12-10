@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#FAF6F1">
+    android:background="@color/fondo">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,7 +19,7 @@
             android:text="Notificaciones"
             android:textSize="27sp"
             android:textStyle="bold"
-            android:textColor="#7048AB"/>
+            android:textColor="@color/morado"/>
 
         <TextView
             android:id="@+id/sub"
@@ -29,7 +28,7 @@
             android:layout_marginTop="8dp"
             android:text="Elige tus preferencias. Estos interruptores se guardan en el dispositivo."
             android:textSize="14sp"
-            android:textColor="#75677E"/>
+            android:textColor="@color/texto_secundario"/>
 
         <TextView
             android:layout_width="match_parent"
@@ -39,7 +38,7 @@
             android:text="Preferencias de notificaciones"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="#382B46"/>
+            android:textColor="@color/texto"/>
 
         <Switch
             android:id="@+id/swRecordatorios"
@@ -48,12 +47,11 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:layout_marginBottom="10dp"
-            android:background="#FFFFFF"
+            android:background="@color/tarjeta"
             android:text="Recordatorios de tareas"
             android:textSize="14sp"
-            android:textColor="#382B46"
-            android:thumbTint="#7048AB"
-            android:trackTint="#D8C5EB"
+            android:textColor="@color/texto"
+            android:thumbTint="@color/morado"
             android:checked="true"/>
 
         <Switch
@@ -63,12 +61,11 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:layout_marginBottom="10dp"
-            android:background="#FFFFFF"
+            android:background="@color/tarjeta"
             android:text="Tareas prioritarias"
             android:textSize="14sp"
-            android:textColor="#382B46"
-            android:thumbTint="#7048AB"
-            android:trackTint="#D8C5EB"
+            android:textColor="@color/texto"
+            android:thumbTint="@color/morado"
             android:checked="true"/>
 
         <Switch
@@ -77,12 +74,11 @@
             android:layout_height="60dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:background="#FFFFFF"
+            android:background="@color/tarjeta"
             android:text="Resumen diario"
             android:textSize="14sp"
-            android:textColor="#382B46"
-            android:thumbTint="#7048AB"
-            android:trackTint="#D8C5EB"
+            android:textColor="@color/texto"
+            android:thumbTint="@color/morado"
             android:checked="false"/>
 
         <Button
