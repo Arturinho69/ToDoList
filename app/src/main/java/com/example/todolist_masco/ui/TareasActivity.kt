@@ -18,10 +18,18 @@ import com.example.todolist_masco.data.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class TareasActivity : AppCompatActivity() {
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+
+class TareasActivity : AppCompatActivity(), SensorEventListener {
 
     private val dao by lazy { AppDatabase.getInstance(this).todoDao() }
     private var usuarioId = 0L
+
+    private lateinit var sensorManager: SensorManager
+    private var sensorProximidad: Sensor? = null
 
     private var filtro = "Todas"
     private var pendientes = false
@@ -30,6 +38,9 @@ class TareasActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+        sensorProximidad = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
 
         filtro = intent.getStringExtra("filtro") ?: "Todas"
         pendientes = intent.getBooleanExtra("pendientes", false)
@@ -46,10 +57,39 @@ class TareasActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (usuarioId != 0L) actualizarLista()
-    }
+        override fun onResume() {
+            super.onResume()
+
+            sensorProximidad?.let {
+                sensorManager.registerListener(
+                    this,
+                    it,
+                    SensorManager.SENSOR_DELAY_NORMAL
+                )
+            }
+
+            if (usuarioId != 0L) actualizarLista()
+        }
+
+        override fun onPause() {
+            super.onPause()
+            sensorManager.unregisterListener(this)
+        }
+
+        override fun onSensorChanged(event: SensorEvent?) {
+            if (event?.sensor?.type == Sensor.TYPE_PROXIMITY) {
+                val cabecera = findViewById<View>(R.id.cabecera)
+
+                cabecera?.visibility =
+                    if (event.values[0] < (sensorProximidad?.maximumRange ?: 0f)) {
+                        View.INVISIBLE
+                    } else {
+                        View.VISIBLE
+                    }
+            }
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     private fun mostrarTareas() {
         setContentView(R.layout.pantalla_tareas)
