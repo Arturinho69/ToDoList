@@ -1,3 +1,4 @@
+
 package com.example.todolist_masco
 
 import android.content.Intent
@@ -8,6 +9,8 @@ import androidx.lifecycle.lifecycleScope
 import com.example.todolist_masco.core.SessionManager
 import com.example.todolist_masco.data.AppDatabase
 import com.example.todolist_masco.ui.*
+import com.example.todolist_masco.network.RetrofitClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -16,6 +19,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        verificarServidor()
 
         val dao = AppDatabase.getInstance(this).todoDao()
         val sessionManager = SessionManager(this)
@@ -26,7 +31,10 @@ class MainActivity : AppCompatActivity() {
             val sesion = sessionManager.isLoggedIn.first()
             val usuarioId = sessionManager.userId.first()
 
-            if (sesion && usuarioId != 0L && dao.usuarioPorId(usuarioId) != null) abrirTareas()
+            if (sesion && usuarioId != 0L &&
+                dao.usuarioPorId(usuarioId) != null) {
+                abrirTareas()
+            }
         }
 
         findViewById<Button>(R.id.btnInicio).setOnClickListener {
@@ -54,6 +62,26 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.btnRecuperar).setOnClickListener {
             startActivity(Intent(this, RecuperarClaveActivity::class.java))
+        }
+    }
+
+    private fun verificarServidor() {
+        lifecycleScope.launch {
+            try {
+                val respuesta = RetrofitClient.api.verificarServidor()
+
+                if (respuesta.isSuccessful) {
+                    aviso("Servidor disponible")
+                } else {
+                    aviso("Servidor no disponible. Puedes iniciar sesión localmente")
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                aviso("Sin conexión al servidor. Puedes iniciar sesión localmente")
+            }
         }
     }
 
