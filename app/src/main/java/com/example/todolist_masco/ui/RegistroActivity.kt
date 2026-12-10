@@ -1,6 +1,9 @@
 
 package com.example.todolist_masco.ui
 
+
+import java.io.IOException
+import java.net.SocketTimeoutException
 import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
@@ -160,10 +163,18 @@ class RegistroActivity : AppCompatActivity() {
 
                         } catch (e: Exception) {
 
-                            val mensaje = if (creadoEnServidor) {
-                                "Cuenta creada en el servidor, pero ocurrió un error local"
-                            } else {
-                                "No se pudo completar el registro"
+                            val mensaje = when {
+                                creadoEnServidor ->
+                                    "Cuenta creada en el servidor, pero ocurrió un error local"
+
+                                e is SocketTimeoutException ->
+                                    "El servidor tardó demasiado en responder"
+
+                                e is IOException ->
+                                    "Error de conexión. Revisa tu red"
+
+                                else ->
+                                    "No se pudo completar el registro"
                             }
 
                             Toast.makeText(
