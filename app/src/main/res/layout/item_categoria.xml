@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:text="Escuela"
             android:textSize="17sp"
-            android:textColor="#382B46"/>
+            android:textColor="@color/texto"/>
 
         <TextView
             android:id="@+id/lblCantidadTareas"
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:text="2 tareas"
             android:textSize="13sp"
-            android:textColor="#75677E"/>
+            android:textColor="@color/texto_secundario"/>
 
     </LinearLayout>
 
@@ -46,7 +46,7 @@
         android:gravity="center"
         android:text="›"
         android:textSize="28sp"
-        android:textColor="#7048AB"/>
+        android:textColor="@color/morado"/>
 
     <TextView
         android:id="@+id/btnEliminarCategoria"
@@ -55,6 +55,6 @@
         android:gravity="center"
         android:text="X"
         android:textSize="18sp"
-        android:textColor="#B75B70"/>
+        android:textColor="@color/rojo"/>
 
 </LinearLayout>

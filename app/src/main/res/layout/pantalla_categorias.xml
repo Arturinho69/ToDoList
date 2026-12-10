@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF6F1">
+    android:background="@color/fondo">
 
     <TextView
         android:id="@+id/titulo"
@@ -14,7 +14,7 @@
         android:text="Categorías"
         android:textSize="27sp"
         android:textStyle="bold"
-        android:textColor="#7048AB"
+        android:textColor="@color/morado"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
@@ -26,7 +26,7 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:textSize="14sp"
-        android:textColor="#75677E"
+        android:textColor="@color/texto_secundario"
         app:layout_constraintTop_toBottomOf="@id/titulo"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
@@ -71,7 +71,7 @@
         android:layout_height="64dp"
         android:orientation="horizontal"
         android:gravity="center"
-        android:background="#FFFFFF"
+        android:background="@color/tarjeta"
         android:padding="5dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
