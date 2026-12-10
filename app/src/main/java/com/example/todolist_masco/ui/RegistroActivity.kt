@@ -65,7 +65,9 @@ class RegistroActivity : AppCompatActivity() {
                 else -> {
                     lifecycleScope.launch {
 
+                        val textoOriginal = boton.text
                         boton.isEnabled = false
+                        boton.text = "Registrando..."
                         var creadoEnServidor = false
 
                         try {
@@ -185,6 +187,7 @@ class RegistroActivity : AppCompatActivity() {
 
                         } finally {
                             boton.isEnabled = true
+                            boton.text = textoOriginal
                         }
                     }
                 }
