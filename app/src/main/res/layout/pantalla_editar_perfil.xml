@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#FAF6F1">
+    android:background="@color/fondo">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,7 +20,7 @@
             android:text="Editar perfil"
             android:textSize="27sp"
             android:textStyle="bold"
-            android:textColor="#7048AB"/>
+            android:textColor="@color/morado"/>
 
         <TextView
             android:layout_width="match_parent"
@@ -28,7 +28,7 @@
             android:layout_marginTop="8dp"
             android:text="Actualiza tu información personal"
             android:textSize="14sp"
-            android:textColor="#75677E"/>
+            android:textColor="@color/texto_secundario"/>
 
         <TextView
             android:layout_width="match_parent"
@@ -37,20 +37,20 @@
             android:layout_marginBottom="8dp"
             android:text="Nombre completo"
             android:textSize="14sp"
-            android:textColor="#382B46"/>
+            android:textColor="@color/texto"/>
 
         <EditText
             android:id="@+id/txtNombre"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:background="#FFFFFF"
+            android:background="@color/tarjeta"
             android:hint="Escribe tu nombre completo"
             android:inputType="textPersonName"
             android:paddingStart="15dp"
             android:paddingEnd="15dp"
             android:singleLine="true"
-            android:textColor="#382B46"
-            android:textColorHint="#75677E"
+            android:textColor="@color/texto"
+            android:textColorHint="@color/texto_secundario"
             android:textSize="15sp"/>
 
         <TextView
@@ -60,20 +60,20 @@
             android:layout_marginBottom="8dp"
             android:text="Correo electrónico"
             android:textSize="14sp"
-            android:textColor="#382B46"/>
+            android:textColor="@color/texto"/>
 
         <EditText
             android:id="@+id/txtCorreo"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:background="#FFFFFF"
+            android:background="@color/tarjeta"
             android:hint="Escribe tu correo electrónico"
             android:inputType="textEmailAddress"
             android:paddingStart="15dp"
             android:paddingEnd="15dp"
             android:singleLine="true"
-            android:textColor="#382B46"
-            android:textColorHint="#75677E"
+            android:textColor="@color/texto"
+            android:textColorHint="@color/texto_secundario"
             android:textSize="15sp"/>
 
         <Button
